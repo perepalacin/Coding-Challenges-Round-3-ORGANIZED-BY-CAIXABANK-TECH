@@ -56,7 +56,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(UnauthorizedRequestException.class)
     public ResponseEntity<GenericResponse> handleUnauthorizedRequestException(UnauthorizedRequestException ex) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new GenericResponse(false,  "Unauthorised: Full authentication is required to access this resource", null));
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new GenericResponse(false,  null, "Unauthorised: Full authentication is required to access this resource"));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
