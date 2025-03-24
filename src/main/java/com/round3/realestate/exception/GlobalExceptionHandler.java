@@ -1,5 +1,6 @@
 package com.round3.realestate.exception;
 
+import com.round3.realestate.payload.responses.EmploymentResponse;
 import com.round3.realestate.payload.responses.GenericResponse;
 import com.round3.realestate.payload.responses.MortgageErrorResponse;
 import org.springframework.http.HttpStatus;
@@ -71,4 +72,8 @@ public class GlobalExceptionHandler {
                 .body(new GenericResponse(false, null, joinedMessages));
     }
 
+    @ExceptionHandler(EmploymentException.class)
+    public ResponseEntity<GenericResponse> handleEmploymentException (EmploymentException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new GenericResponse(false, null, ex.getMessage()));
+    }
 }

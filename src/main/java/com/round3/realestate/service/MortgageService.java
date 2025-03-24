@@ -32,7 +32,7 @@ public class MortgageService {
 
         EmploymentDetailDao employmentDetailDao = employmentService.getEmploymentDetails();
         if (employmentDetailDao.getEmploymentStatus() == null || employmentDetailDao.getContract() == null || employmentDetailDao.getSalary() == null) {
-            throw new MortgageException("Missing financial information. Please update your employment data.", HttpStatus.UNPROCESSABLE_ENTITY);
+            throw new MortgageException("Missing financial information. Please update your employment data.", HttpStatus.BAD_REQUEST);
         }
 
         PropertyDao property = propertyService.getById(mortgageRequest.getPropertyId());

@@ -7,10 +7,7 @@ import com.round3.realestate.service.EmploymentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import static org.springframework.http.HttpStatus.OK;
 
@@ -22,6 +19,12 @@ public class EmploymentController {
     private final EmploymentService employmentService;
 
     @PostMapping
+    public ResponseEntity<EmploymentResponse> createEmploymentData(@Valid @RequestBody EmploymentRequest employmentRequest) {
+        EmploymentResponse responseBody = employmentService.createEmploymentResponse(employmentRequest);
+        return ResponseEntity.status(OK).body(responseBody);
+    }
+
+    @PatchMapping
     public ResponseEntity<EmploymentResponse> updateEmploymentData(@Valid @RequestBody EmploymentRequest employmentRequest) {
         EmploymentResponse responseBody = employmentService.updateEmploymentResponse(employmentRequest);
         return ResponseEntity.status(OK).body(responseBody);

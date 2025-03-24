@@ -2,13 +2,13 @@ package com.round3.realestate.service;
 
 import com.round3.realestate.entity.EmploymentDetailDao;
 import com.round3.realestate.entity.UserDao;
+import com.round3.realestate.exception.EmploymentException;
 import com.round3.realestate.payload.requests.EmploymentRequest;
 import com.round3.realestate.payload.responses.EmploymentResponse;
 import com.round3.realestate.repository.EmploymentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -31,9 +31,31 @@ public class EmploymentService {
         employmentRepository.save(employmentDetailDao);
     }
 
+    public EmploymentResponse createEmploymentResponse(EmploymentRequest employmentRequest) {
+        if (employmentRequest.getSalary() == null || employmentRequest.getContract() == null) {
+            throw new EmploymentException("Missing employment details to complete this request.");
+        }
+
+        Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        EmploymentDetailDao employmentDetailDao = employmentRepository.findByUserId(userId);
+
+        employmentDetailDao.setSalary(employmentRequest.getSalary());
+        employmentDetailDao.setNetMonthly(calculateNetMonthlySalary(employmentRequest.getSalary()));
+        employmentDetailDao.setContract(employmentRequest.getContract());
+        employmentDetailDao.setEmploymentStatus("employed");
+
+        employmentRepository.save(employmentDetailDao);
+        employmentDetailDao.getUser().setPassword(null);
+        return new EmploymentResponse(employmentDetailDao, "Employment data updated successfully", null);
+    }
+
     public EmploymentResponse updateEmploymentResponse(EmploymentRequest employmentRequest) {
         Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         EmploymentDetailDao employmentDetailDao = employmentRepository.findByUserId(userId);
+
+        if (employmentDetailDao == null) {
+            throw new EmploymentException("No employment details found for this user");
+        }
 
         if (employmentRequest.getSalary() != null) {
             employmentDetailDao.setSalary(employmentRequest.getSalary());
