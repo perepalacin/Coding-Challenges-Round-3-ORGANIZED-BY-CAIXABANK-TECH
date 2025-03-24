@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RabbitMQConfig {
 
+
     public static final String BID_QUEUE = "bid.queue";
     public static final String BID_EXCHANGE = "bid.exchange";
     public static final String BID_ROUTING_KEY = "bid.routingkey";
