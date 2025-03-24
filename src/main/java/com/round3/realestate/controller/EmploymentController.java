@@ -21,6 +21,7 @@ public class EmploymentController {
     @PostMapping
     public ResponseEntity<EmploymentResponse> createEmploymentData(@Valid @RequestBody EmploymentRequest employmentRequest) {
         EmploymentResponse responseBody = employmentService.createEmploymentResponse(employmentRequest);
+
         return ResponseEntity.status(OK).body(responseBody);
     }
 
