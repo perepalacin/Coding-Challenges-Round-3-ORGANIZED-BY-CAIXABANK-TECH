@@ -15,4 +15,4 @@ COPY --from=build /app/target/realestate-0.0.1-SNAPSHOT.jar /app/realestate-0.0.
 
 EXPOSE 3000
 
-ENTRYPOINT ["java", "-jar", "/app/realestate-0.0.1-SNAPSHOT.jar"]
+ENTRYPOINT ["java", "-jar", "-Dlogging.level.org.springframework.security=DEBUG", "/app/realestate-0.0.1-SNAPSHOT.jar"]
