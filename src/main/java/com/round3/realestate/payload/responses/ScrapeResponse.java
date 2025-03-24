@@ -10,7 +10,7 @@ public record ScrapeResponse (PropertyData data, boolean saved) {
             String fullTitle,
             String rooms,
             String size,
-            BigDecimal price,
+            String price,
             String location,
             String type,
             String url

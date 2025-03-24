@@ -1,7 +1,6 @@
 package com.round3.realestate.service;
 
 import com.round3.realestate.entity.PropertyDao;
-import com.round3.realestate.exception.MortgageException;
 import com.round3.realestate.exception.ScrapeException;
 import com.round3.realestate.payload.requests.ScrapeRequest;
 import com.round3.realestate.payload.responses.ScrapeResponse;
@@ -11,11 +10,13 @@ import org.jsoup.Connection;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
 import java.util.Objects;
 
 @Service
@@ -56,10 +57,10 @@ public class PropertyService {
             Elements propertyLocation = doc.select(".main-info__title-minor");
             String location = propertyLocation.isEmpty() ? "Location not found" : Objects.requireNonNull(propertyLocation.first()).text();
 
-            ScrapeResponse response = new ScrapeResponse(new ScrapeResponse.PropertyData(fullTitle, rooms, size, price, location, type, scrapeRequest.getUrl()), scrapeRequest.isStore());
+            ScrapeResponse response = new ScrapeResponse(new ScrapeResponse.PropertyData(fullTitle, rooms, size, parseBigDecimalPriceToString(price), location, type, scrapeRequest.getUrl()), scrapeRequest.isStore());
 
             if (scrapeRequest.isStore()) {
-                this.StoreScrappedProperty(response);
+                this.StoreScrappedProperty(response, price);
             }
             return response;
 
@@ -69,12 +70,12 @@ public class PropertyService {
         }
     }
 
-    private void StoreScrappedProperty (ScrapeResponse scrappedProperty) {
+    private void StoreScrappedProperty (ScrapeResponse scrappedProperty, BigDecimal price) {
         PropertyDao newProperty = PropertyDao.builder()
                 .name(scrappedProperty.data().fullTitle())
                 .rooms(scrappedProperty.data().rooms())
                 .size(scrappedProperty.data().size())
-                .price(scrappedProperty.data().price())
+                .price(price)
                 .location(scrappedProperty.data().location())
                 .type(scrappedProperty.data().type())
                 .url(scrappedProperty.data().url())
@@ -83,5 +84,16 @@ public class PropertyService {
 
         propertyRepository.save(newProperty);
     }
+
+    public static String parseBigDecimalPriceToString(BigDecimal price) {
+        DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.forLanguageTag("es-ES"));
+        symbols.setGroupingSeparator('.');
+        symbols.setDecimalSeparator(',');
+
+        DecimalFormat formatter = new DecimalFormat("#,##0.00", symbols);
+
+        return formatter.format(price);
+    }
+
 
 }
