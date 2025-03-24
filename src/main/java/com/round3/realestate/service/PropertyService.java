@@ -42,22 +42,32 @@ public class PropertyService {
             Document doc = connection.get();
 
             Elements propertyTitle = doc.select(".main-info__title-main");
-            String fullTitle = propertyTitle.isEmpty() ? "Title not found" : Objects.requireNonNull(propertyTitle.first()).text();
-            String type = fullTitle.contains(" ") && !("Title not found").equals(fullTitle) ? fullTitle.split(" ")[0] : fullTitle;
+            String fullTitle = propertyTitle.isEmpty() ? "" : Objects.requireNonNull(propertyTitle.first()).text();
+            String firstWord =  fullTitle.contains(" ") ? fullTitle.split(" ")[0] : fullTitle;
 
             Elements propertyFeatures = doc.select(".info-features span");
             String size = !propertyFeatures.isEmpty() ? propertyFeatures.get(0).text() : "Not found";
             String rooms = propertyFeatures.size() > 1 ? propertyFeatures.get(1).text() : "Not found";
 
             Elements propertyPrice = doc.select(".info-data-price .txt-bold");
-            String priceText = propertyPrice.text();
-            priceText = priceText.replace(".", "").replace(",", ".");
+            String priceText = propertyPrice.text().replace(".", "").replace(",", ".");
             BigDecimal price = BigDecimal.valueOf(Long.parseLong(priceText));
 
             Elements propertyLocation = doc.select(".main-info__title-minor");
             String location = propertyLocation.isEmpty() ? "Location not found" : Objects.requireNonNull(propertyLocation.first()).text();
 
-            ScrapeResponse response = new ScrapeResponse(new ScrapeResponse.PropertyData(fullTitle, rooms, size, parseBigDecimalPriceToString(price), location, type, scrapeRequest.getUrl()), scrapeRequest.isStore());
+            ScrapeResponse response = new ScrapeResponse(
+                    new ScrapeResponse.PropertyData(
+                    fullTitle,
+                    rooms,
+                    size,
+                    parseBigDecimalPriceToString(price),
+                    location,
+                    firstWord,
+                    scrapeRequest.getUrl()
+                    ),
+                    scrapeRequest.isStore()
+            );
 
             if (scrapeRequest.isStore()) {
                 this.StoreScrappedProperty(response, price);
@@ -72,12 +82,12 @@ public class PropertyService {
 
     private void StoreScrappedProperty (ScrapeResponse scrappedProperty, BigDecimal price) {
         PropertyDao newProperty = PropertyDao.builder()
-                .name(scrappedProperty.data().fullTitle())
+                .name(scrappedProperty.data().type())
                 .rooms(scrappedProperty.data().rooms())
                 .size(scrappedProperty.data().size())
                 .price(price)
                 .location(scrappedProperty.data().location())
-                .type(scrappedProperty.data().type())
+                .type(scrappedProperty.data().fullTitle())
                 .url(scrappedProperty.data().url())
                 .availability("Available")
                 .build();
