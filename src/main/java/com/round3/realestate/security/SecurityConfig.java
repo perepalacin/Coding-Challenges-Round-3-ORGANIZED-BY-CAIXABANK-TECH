@@ -1,5 +1,7 @@
 package com.round3.realestate.security;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.round3.realestate.payload.responses.GenericResponse;
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
@@ -87,15 +89,19 @@ public class SecurityConfig {
                 .formLogin(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())
-//                .exceptionHandling(exceptionHandler -> exceptionHandler
-//                        .authenticationEntryPoint(((request, response, authException) -> {
-//                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-//                            response.getWriter().write("Unauthorised: Full authentication is required to access this resource");
-//                        }))
-//                        .accessDeniedHandler(((request, response, accessDeniedException) -> {
-//                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-//                            response.getWriter().write("Unauthorised: Full authentication is required to access this resource");
-//                        })))
+                .exceptionHandling(exceptionHandler -> exceptionHandler
+                        .authenticationEntryPoint(((request, response, authException) -> {
+                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                            response.setContentType("application/json");
+                            ObjectMapper objectMapper = new ObjectMapper();
+                            response.getWriter().write(objectMapper.writeValueAsString(new GenericResponse(false, null, "Unauthorised: Full authentication is required to access this resource")));
+                        }))
+                        .accessDeniedHandler(((request, response, accessDeniedException) -> {
+                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                            response.setContentType("application/json");
+                            ObjectMapper objectMapper = new ObjectMapper();
+                            response.getWriter().write(objectMapper.writeValueAsString(new GenericResponse(false, null, "Unauthorised: Full authentication is required to access this resource")));
+                        })))
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }

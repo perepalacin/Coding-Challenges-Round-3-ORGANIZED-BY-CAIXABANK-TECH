@@ -83,7 +83,7 @@ public class JwtFilter extends OncePerRequestFilter {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json");
             ObjectMapper objectMapper = new ObjectMapper();
-            response.getWriter().write(objectMapper.writeValueAsString(new GenericResponse(false, null, "Unauthorised: Full authentication is required to access this resource")));  // Serialize and write object to response
+            response.getWriter().write(objectMapper.writeValueAsString(new GenericResponse(false, null, "Unauthorised: Full authentication is required to access this resource")));
             return;
         }
 
